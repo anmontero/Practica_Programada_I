@@ -1,0 +1,229 @@
+<section th:fragment="agregar">
+    <div class='row py-4 mb-2 bg-light'>
+        <div class='col-md-1'></div>
+        <div class='col-md-3' sec:authorize="hasRole('ROLE_ADMIN')">
+            <button type="button" class="btn btn-primary"
+                    data-bs-toggle="modal" data-bs-target="#agregarEstudianteModal">
+                <i class="fa-solid fa-plus"></i> [[#{estudiante.agregar}]]</button>
+        </div>
+
+        <div class="col-md-4" th:if="${idCurso != null and idCurso > 0}">
+            <a class="btn btn-secondary" th:href="@{/estudiante/listado}">
+                <i class="fa-solid fa-list"></i> Ver todos
+            </a>
+        </div>
+    </div>
+
+    <div class="modal fade" id="agregarEstudianteModal"  tabindex="-1"
+         aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">
+                        <i class="fa-solid fa-layer-group"></i> [[#{estudiante.agregar}]]</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form th:action='@{/estudiante/guardar}' th:object='${estudiante}'
+                      class='was-validated' method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>[[#{estudiante.curso}]]</label>
+                            <select name="curso.idCurso"
+                                    class="form-select"
+                                    aria-label="Default select example">
+                                <option th:each="c : ${cursos}" th:value="${c.idCurso}">
+                                    [[${c.nombre}]]
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{estudiante.nombre}]]</label>
+                            <input type="text" name='nombre' class='form-control' maxlength="50" required/>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{estudiante.correo}]]</label>
+                            <input type="email" name='correo' class='form-control' maxlength="100" required/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>[[#{estudiante.edad}]]</label>
+                            <input type="number" class="form-control" name="edad" min="1" required/>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="listado" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-9">
+            <div class="card p-2">
+                <div class="card-header">
+                    <h4>[[#{estudiante.listado}]]</h4>
+                    <div th:if="${idCurso != null and idCurso > 0}">
+                        <small><b>Filtrando por curso</b></small>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div th:if="${estudiantes != null and !estudiantes.empty}">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{estudiante.nombre}]]</th>
+                                    <th>[[#{estudiante.correo}]]</th>
+                                    <th>[[#{estudiante.edad}]]</th>
+                                    <th>[[#{estudiante.curso}]]</th>
+                                    <th sec:authorize="hasRole('ROLE_ADMIN')"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="e : ${estudiantes}">
+                                    <td>[[${e.idEstudiante}]]</td>
+                                    <td>[[${e.nombre}]]</td>
+                                    <td>[[${e.correo}]]</td>
+                                    <td>[[${e.edad}]]</td>
+                                    <td>[[${e.curso.nombre}]]</td>
+                                    <td sec:authorize="hasRole('ROLE_ADMIN')">
+                                        <button type="button" class="btn btn-danger"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${e.idEstudiante}"
+                                                th:data-bs-descripcion="${e.nombre}">
+                                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                        </button>
+                                        <a th:href="@{/estudiante/modificar/}+${e.idEstudiante}" class="btn btn-warning">
+                                            <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center p-2" th:if="${estudiantes == null or estudiantes.empty}">
+                        <span>[[#{lista.vacia}]]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white mb-3">
+                <div class="card-body"><h3>[[#{estudiante.total}]]</h3>
+                    <h4 class="fs-2"><i class="fas fa-layer-group"></i> [[${totalEstudiantes}]]</h4>
+                </div></div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="editar">
+    <div class="row">
+        <div class="col-md-2"></div>
+        <div class="col-md-8">
+            <form method="POST" th:action="@{/estudiante/guardar}"
+                  th:object="${estudiante}" class="was-validated">
+                <input type="hidden" name="idEstudiante" th:field="*{idEstudiante}"/>
+
+                <div class="row py-4 mb-4 bg-light">
+                    <div class="col-md-4 d-grid">
+                        <a th:href="@{/estudiante/listado}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <div class="card">
+                            <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
+                            <div class="card-body">
+
+                                <div class="mb-3">
+                                    <label>[[#{estudiante.curso}]]</label>
+                                    <select name="curso.idCurso" th:field="*{curso.idCurso}"
+                                            class="form-select" aria-label="Default select example">
+                                        <option th:each="c : ${cursos}" th:value="${c.idCurso}">
+                                            [[${c.nombre}]]
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{estudiante.nombre}]]</label>
+                                    <input type="text" class="form-control" name="nombre" maxlength="50"
+                                           th:field="*{nombre}" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{estudiante.correo}]]</label>
+                                    <input type="email" class="form-control" name="correo" maxlength="100"
+                                           th:field="*{correo}" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{estudiante.edad}]]</label>
+                                    <input type="number" class="form-control" name="edad" min="1"
+                                           th:field="*{edad}" required/>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="confirmarEliminar">
+    <div class="modal fade"
+         id="confirmModal"
+         tabindex="-1"
+         aria-labelledby="modalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered custom-modal-animation">
+            <div class="modal-content animate-slide-up">
+                <form th:action="@{/estudiante/eliminar}" th:object="${estudiante}" method="post">
+                    <input type="hidden" name="idEstudiante" id="modalId"/>
+
+                    <div class="modal-header bg-warning text-white">
+                        <h5 class="modal-title" id="modalLabel">
+                            <i class="fa-solid fa-circle-radiation"></i> [[#{accion.confirmar}]]
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
+                        <h6>[[#{accion.confirmar.texto2}]]</h6>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
